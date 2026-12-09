@@ -1,0 +1,32 @@
+name: import-rain-harbor-99
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download, verify, extract and commit game files
+        run: |
+          set -euo pipefail
+          curl -L --fail -o game.zip "https://files.catbox.moe/j4eocn.zip" || curl -L --fail -o game.zip "https://qurl.sh/11e2520e506a4590/rain-harbor-99.zip?raw=true"
+          echo "6867b513d6ba85e4be7cc771b7963a7f7d934bfe6c84d849ce47140b8af6883c  game.zip" | sha256sum -c -
+          rm -rf extracted && mkdir extracted && unzip -q game.zip -d extracted
+          INDEX=$(find extracted -type f -name index.html -not -path '*/.git/*' | head -n 1)
+          READM=$(find extracted -type f -name README.md -not -path '*/.git/*' | head -n 1)
+          echo "index: $INDEX"
+          echo "readme: $READM"
+          test -n "$INDEX"
+          test -n "$READM"
+          cp "$INDEX" ./index.html
+          cp "$READM" ./README.md
+          ls -lh index.html README.md
+          rm -rf .github game.zip extracted
+          git config user.name "ZihangWang-30428622"
+          git config user.email "ZihangWang-30428622@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "init: 雨港99 GTA 风初始可玩版"
+          git push origin main
